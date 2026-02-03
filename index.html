@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Survey Rewards</title>
+    <style>
+        :root { --mpesa: #2ecc71; --gold: #f1c40f; --bg: #0f172a; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: #fff; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; text-align: center; }
+        .card { background: #1e293b; padding: 40px; border-radius: 25px; width: 90%; max-width: 400px; border: 1px solid #334155; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        .score-big { font-size: 5rem; font-weight: 800; color: var(--gold); margin: 10px 0; }
+        .wallet-display { background: rgba(241, 196, 15, 0.1); border: 2px solid var(--gold); padding: 15px; border-radius: 15px; margin-bottom: 20px; font-size: 1.2rem; }
+        .option-btn { background: #334155; color: #fff; border: 1px solid #475569; padding: 15px; width: 100%; border-radius: 12px; margin: 8px 0; cursor: pointer; text-align: left; transition: 0.2s; }
+        .option-btn:hover { background: #475569; border-color: var(--mpesa); }
+        .action-btn { background: var(--mpesa); color: #fff; border: none; padding: 18px; width: 100%; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 1.1rem; margin-top: 10px; }
+        .hidden { display: none; }
+        input { width: 100%; padding: 15px; margin: 12px 0; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+
+<div id="gate" class="card">
+    <h2 style="color:var(--mpesa)">Member Login</h2>
+    <p style="color: #94a3b8;">Registration: 200 KES<br>Reward: 50 KES per survey</p>
+    <div style="background:#0f172a; padding:10px; border-radius:10px; font-size:0.8rem; margin-bottom:15px;">
+        Verify payment to <b>Admin Account</b> to unlock.
+    </div>
+    <input type="text" id="uname" placeholder="Enter Full Name">
+    <input type="text" id="mcode" placeholder="M-Pesa Transaction Code">
+    <button class="action-btn" onclick="start()">UNLOCK SURVEYS</button>
+</div>
+
+<div id="survey" class="card hidden">
+    <div style="font-size: 0.8rem; color: #94a3b8;">Question <span id="q-num">1</span>/10</div>
+    <h3 id="q-text">Loading...</h3>
+    <div id="options"></div>
+</div>
+
+<div id="finish" class="card hidden">
+    <h2 style="margin:0;">SURVEY COMPLETE!</h2>
+    <div class="score-big">10/10</div>
+    <p>You earned 50 KES Virtual Credit</p>
+    <div class="wallet-display">
+        Total Wallet: <b><span id="bal-total">0</span> KES</b>
+    </div>
+    <button class="action-btn" onclick="withdraw()">WITHDRAW MONEY</button>
+    <button class="action-btn" style="background:#334155; margin-top:10px;" onclick="reset()">NEXT SURVEY</button>
+</div>
+
+<script>
+    let bal = 0;
+    let step = 0;
+    const questions = [
+        { q: "Where is your homestead located?", a: ["Village", "Town", "City Outskirts", "Farm"] },
+        { q: "What type of house do you own?", a: ["Bungalow", "Mansionette", "Traditional", "Apartment"] },
+        { q: "How do you cook at home?", a: ["Gas", "Charcoal", "Electric", "Firewood"] },
+        { q: "What is your main lighting source?", a: ["Solar", "Kenya Power", "Candles", "Generator"] },
+        { q: "How many people live with you?", a: ["1-2", "3-5", "6-8", "9+"] },
+        { q: "Do you have a kitchen garden?", a: ["Yes", "No", "Plan to start", "Not enough space"] },
+        { q: "Main source of drinking water?", a: ["Tap", "Well", "Borehole", "Bottled"] },
+        { q: "Do you keep any livestock?", a: ["Cows", "Goats/Sheep", "Poultry", "None"] },
+        { q: "Type of road near your home?", a: ["Tarmac", "Murram", "Dirt Road", "Footpath"] },
+        { q: "Main crop grown in your area?", a: ["Maize", "Tea/Coffee", "Fruit", "None"] }
+    ];
+
+    function start() {
+        if(document.getElementById('mcode').value.length > 5) {
+            document.getElementById('gate').classList.add('hidden');
+            document.getElementById('survey').classList.remove('hidden');
+            load();
+        } else { alert("Enter M-Pesa Code"); }
+    }
+
+    function load() {
+        const d = questions[step];
+        document.getElementById('q-num').innerText = step + 1;
+        document.getElementById('q-text').innerText = d.q;
+        const optCont = document.getElementById('options');
+        optCont.innerHTML = '';
+        d.a.forEach((o, i) => {
+            const b = document.createElement('button');
+            b.className = 'option-btn';
+            b.innerText = String.fromCharCode(65+i) + ". " + o;
+            b.onclick = () => { if(step < 9) { step++; load(); } else { done(); } };
+            optCont.appendChild(b);
+        });
+    }
+
+    function done() {
+        bal += 50;
+        document.getElementById('bal-total').innerText = bal;
+        document.getElementById('survey').classList.add('hidden');
+        document.getElementById('finish').classList.remove('hidden');
+    }
+
+    function withdraw() {
+        alert("Withdrawal Error: Minimum balance required is 5,000 KES. Current balance: " + bal + " KES. Keep answering surveys!");
+    }
+
+    function reset() {
+        step = 0;
+        document.getElementById('finish').classList.add('hidden');
+        document.getElementById('survey').classList.remove('hidden');
+        load();
+    }
+</script>
+
+</body>
+</html>
